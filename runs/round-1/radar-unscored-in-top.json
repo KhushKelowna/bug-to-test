@@ -1,0 +1,349 @@
+{
+  "bug": "radar-unscored-in-top",
+  "target": "radar",
+  "commit": "62095f2a43aab9243823aed7bd6da004463ba5d9",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:43:45.050Z",
+  "seconds": 60,
+  "turns": 28,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# \"Top 10 flaky tests\" lists tests that aren't flaky",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "125 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/02-flaky-score.md",
+        "result": "specs/02-flaky-score.md, lines 1 to 22 of 22",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/03-dashboard.md",
+        "result": "specs/03-dashboard.md, lines 1 to 11 of 11",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.ts",
+        "result": "src/server/dashboard.ts, lines 1 to 112 of 112",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/dashboard/page.tsx",
+        "result": "src/app/dashboard/page.tsx, lines 1 to 193 of 193",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.integration.test.ts",
+        "result": "src/server/dashboard.integration.test.ts, lines 1 to 81 of 81",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/read-api.ts",
+        "result": "src/server/read-api.ts, lines 1 to 41 of 41",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/04-mobile.md",
+        "result": "specs/04-mobile.md, lines 1 to 16 of 16",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.config.mts",
+        "result": "vitest.config.mts, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.integration.config.mts",
+        "result": "vitest.integration.config.mts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/scores.ts",
+        "result": "src/server/scores.ts, lines 1 to 65 of 65",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/scores.integration.test.ts",
+        "result": "src/server/scores.integration.test.ts, lines 1 to 72 of 72",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/score-label.ts",
+        "result": "src/lib/score-label.ts, lines 1 to 27 of 27",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/00-overview.md",
+        "result": "specs/00-overview.md, lines 1 to 30 of 30",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"getProjectScores\" in .",
+        "result": "12 matches",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"flaky-row\" in .",
+        "result": "6 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/page.tsx",
+        "result": "src/app/page.tsx, lines 1 to 104 of 104",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/db.ts",
+        "result": "src/server/db.ts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/test/integration-setup.ts",
+        "result": "src/test/integration-setup.ts, lines 1 to 10 of 10",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/components/label-badge.tsx",
+        "result": "src/components/label-badge.tsx, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "package.json",
+        "result": "package.json, lines 1 to 56 of 56",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/page.integration.bug.test.ts",
+        "result": "BROKEN. The test did not fail on an assertion.",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/probe.bug.test.ts",
+        "result": "Keep using src/app/dashboard/page.integration.bug.test.ts. Only one test file is handed in.",
+        "ok": false
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/page.integration.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/app/dashboard/page.tsx",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/app/dashboard/page.integration.bug.test.ts",
+      "source": "import type { ReactElement } from \"react\";\nimport { renderToStaticMarkup } from \"react-dom/server\";\nimport { describe, expect, it, vi } from \"vitest\";\nimport DashboardPage from \"./page\";\n\nconst flaky = [\"flaky one\", \"flaky two\"];\nconst tooNew = Array.from({ length: 8 }, (_, i) => `rarely run ${i + 1}`);\n\n// Only the database is faked. The page, the queries' callers and the scoring are the real code.\nvi.mock(\"@/server/db\", () => {\n  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);\n  const row = (name: string, status: string, commitSha: string, age: number) => ({\n    status,\n    testId: name,\n    test: { suite: \"checkout\", name },\n    run: { commitSha, branch: \"main\", startedAt: hoursAgo(age) },\n  });\n  const rows = [\n    // Two flaky tests with 6 results each, passing and failing on the same commit.\n    ...[\"flaky one\", \"flaky two\"].flatMap((name) => [\n      row(name, \"passed\", \"a\", 30),\n      row(name, \"failed\", \"a\", 29),\n      row(name, \"passed\", \"b\", 20),\n      row(name, \"passed\", \"b\", 19),\n      row(name, \"passed\", \"c\", 10),\n      row(name, \"passed\", \"c\", 9),\n    ]),\n    // Eight tests with a single result: not enough data for a score (REQ-SCORE-002).\n    ...Array.from({ length: 8 }, (_, i) => row(`rarely run ${i + 1}`, \"passed\", \"d\", 1)),\n  ];\n  const db = {\n    project: { findMany: async () => [{ id: \"p1\", slug: \"acme\", name: \"Acme\" }] },\n    run: { findMany: async () => [{ branch: \"main\" }] },\n    result: { findMany: async () => rows },\n  };\n  return { getDb: () => db };\n});\n\n/** Renders the dashboard as a visit to /dashboard would: the page, then the async content inside its Suspense. */\nasync function visitDashboard(): Promise<string> {\n  const page = DashboardPage({ searchParams: Promise.resolve({}) }) as ReactElement<{ children: ReactElement }>;\n  const content = page.props.children;\n  const render = content.type as (props: unknown) => Promise<ReactElement>;\n  return renderToStaticMarkup(await render(content.props));\n}\n\ndescribe(\"dashboard top 10 flaky tests\", () => {\n  it(\"REQ-DASH-002: does not list tests that have no flaky score\", async () => {\n    const html = await visitDashboard();\n    const table = html.match(/<table[^>]*data-testid=\"flaky-table\"[\\s\\S]*?<\\/table>/)?.[0] ?? \"\";\n\n    for (const name of flaky) expect(table).toContain(name);\n    expect(tooNew.filter((name) => table.includes(name))).toEqual([]);\n    expect(table).not.toContain(\"Not enough data\");\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/app/dashboard/page.tsx",
+          "old_text": "const top = scores.slice(0, TOP_N);",
+          "new_text": "const top = scores.filter((test) => test.score !== null).slice(0, TOP_N);"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "Confirmed. The dashboard takes the first 10 scored-and-unscored tests, so \"Not enough data\" tests fill any empty places. The test renders the real page with a faked database (despite \"integration\" in its file name). A one-line filter in page.tsx made it pass. Whoever fixes it: if no test has a score, the empty message would wrongly say \"No tests ran\". Keep unscored tests in the mobile API (getProjectScores).",
+      "steps": [
+        "Have a project with two flaky tests, each with at least 5 results.",
+        "Add eight tests that have run only once.",
+        "Open /dashboard.",
+        "Look at the \"Top 10 flaky tests\" table: the eight unscored tests are listed."
+      ],
+      "expected": "The \"Top 10 flaky tests\" table lists only tests that have a flaky score. With two flaky tests and eight unscored ones, the eight are not listed.",
+      "actual": "The table shows the two flaky tests, then eight rows marked \"Not enough data\".",
+      "escape": {
+        "reason": "untested_behaviour",
+        "explanation": "No existing test checks which tests appear in the dashboard's top 10. The page just cuts the full list at 10. The scoring test rightly expects unscored tests at the end of that list, but nothing checks that the page leaves them out. REQ-DASH-002 also does not say so outright.",
+        "evidence": [
+          {
+            "path": "src/app/dashboard/page.tsx",
+            "quote": "const top = scores.slice(0, TOP_N);"
+          },
+          {
+            "path": "src/server/scores.integration.test.ts",
+            "quote": "it(\"REQ-SCORE-002: lists tests without enough data last, with a null score\", async () => {"
+          }
+        ],
+        "prevention": "Test what the dashboard table shows when fewer than 10 tests have a score. Add to REQ-DASH-002 that unscored tests are not listed, and say whether 0% (Stable) tests should be."
+      },
+      "specification": [
+        {
+          "path": "specs/03-dashboard.md",
+          "quote": "**REQ-DASH-002:** The home page lists the 10 tests with the highest flaky score, with score, label and last failure date."
+        },
+        {
+          "path": "specs/02-flaky-score.md",
+          "quote": "**REQ-SCORE-002:** A test needs at least 5 counted results in the window before it gets a score. Below that it shows \"Not enough data\"."
+        }
+      ],
+      "questions": []
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": false,
+            "message": "AssertionError: expected [ Array(8) ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": false,
+            "message": "AssertionError: expected [ Array(8) ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": false,
+            "message": "AssertionError: expected [ Array(8) ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "dashboard top 10 flaky tests REQ-DASH-002: does not list tests that have no flaky score",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}

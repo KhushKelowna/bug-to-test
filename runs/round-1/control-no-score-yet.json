@@ -1,0 +1,95 @@
+{
+  "bug": "control-no-score-yet",
+  "target": "radar",
+  "commit": "b84b9c840b71b64984dc32e9ae5ce567d98e14ee",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:41:08.693Z",
+  "seconds": 11,
+  "turns": 10,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Failing test shows \"Not enough data\"",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "128 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/02-flaky-score.md",
+        "result": "specs/02-flaky-score.md, lines 1 to 22 of 22",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/flaky-score.ts",
+        "result": "src/lib/flaky-score.ts, lines 1 to 74 of 74",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/flaky-score.test.ts",
+        "result": "src/lib/flaky-score.test.ts, lines 1 to 92 of 92",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/03-dashboard.md",
+        "result": "specs/03-dashboard.md, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/score-label.ts",
+        "result": "src/lib/score-label.ts, lines 1 to 27 of 27",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/scores.ts",
+        "result": "src/server/scores.ts, lines 1 to 65 of 65",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "works_as_specified",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": null,
+    "trialFix": null,
+    "submission": {
+      "verdict": "works_as_specified",
+      "summary": "Not a bug. A test needs at least 5 passed or failed results in the last 30 days to get a score, and this one has 4, so \"Not enough data\" is correct. More runs would not give it near 100%. The score measures how often results differ on the same commit, not how often a test fails. A test that fails every time is consistently failing, and would score 0% (Stable) once it had 5 results. I checked this against the requirements and code; I wrote and ran no test.",
+      "steps": [],
+      "expected": "Under the current requirements: \"Not enough data\" for 4 results. With a fifth failure and no passes on any commit, a score of 0%.",
+      "actual": "\"Not enough data\" and no score, which matches the requirements.",
+      "specification": [
+        {
+          "path": "specs/02-flaky-score.md",
+          "quote": "**REQ-SCORE-002:** A test needs at least 5 counted results in the window before it gets a score. Below that it shows \"Not enough data\"."
+        },
+        {
+          "path": "specs/02-flaky-score.md",
+          "quote": "The score answers: how likely is this test to give a different result with no code change?"
+        },
+        {
+          "path": "specs/02-flaky-score.md",
+          "quote": "**REQ-SCORE-012:** A test that fails on every run of one commit and passes on every run of the next is not flaky. That is a regression and a fix, and it scores 0."
+        }
+      ],
+      "questions": [
+        "Product decision: should the dashboard show consistently failing tests separately? The flaky score will not surface them, and a 0% \"Stable\" label on an always-failing test may mislead users."
+      ]
+    }
+  },
+  "verification": null
+}

@@ -1,0 +1,288 @@
+{
+  "bug": "radar-one-day-chart",
+  "target": "radar",
+  "commit": "9154faf9d4e22f39fd91fd722eeb98f25acecd18",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:42:13.577Z",
+  "seconds": 41,
+  "turns": 17,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Pass rate chart looks broken on a new project",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "84 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/03-dashboard.md",
+        "result": "specs/03-dashboard.md, lines 1 to 10 of 10",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/components/pass-rate-chart.tsx",
+        "result": "src/components/pass-rate-chart.tsx, lines 1 to 70 of 70",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/pass-rate.ts",
+        "result": "src/lib/pass-rate.ts, lines 1 to 31 of 31",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/pass-rate.test.ts",
+        "result": "src/lib/pass-rate.test.ts, lines 1 to 39 of 39",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/dashboard/page.tsx",
+        "result": "src/app/dashboard/page.tsx, lines 1 to 193 of 193",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.ts",
+        "result": "src/server/dashboard.ts, lines 1 to 112 of 112",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.config.mts",
+        "result": "vitest.config.mts, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "package.json",
+        "result": "package.json, lines 1 to 56 of 56",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/components/pass-rate-chart.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/components/pass-rate-chart.tsx",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"pass-rate-chart\" in .",
+        "result": "3 matches",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"REQ-DASH-001\" in .",
+        "result": "9 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.integration.test.ts",
+        "result": "src/server/dashboard.integration.test.ts, lines 1 to 81 of 81",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/components/pass-rate-chart.bug.test.ts",
+      "source": "import { createElement } from \"react\";\nimport { renderToStaticMarkup } from \"react-dom/server\";\nimport { describe, expect, it } from \"vitest\";\nimport { dailyPassRate } from \"@/lib/pass-rate\";\nimport { PassRateChart } from \"./pass-rate-chart\";\n\nconst NOW = new Date(\"2026-12-23T12:00:00Z\");\n\n/** Text a sighted user can read: no hover tooltips, no attributes such as aria-label. */\nconst visibleText = (html: string) =>\n  html\n    .replace(/<title>[\\s\\S]*?<\\/title>/g, \" \")\n    .replace(/<!-- -->/g, \"\")\n    .replace(/<[^>]+>/g, \" \")\n    .replace(/\\s+/g, \" \");\n\ndescribe(\"PassRateChart on a new project\", () => {\n  it(\"REQ-DASH-001: says why there is no line when all results are from today\", () => {\n    const at = (iso: string, status: \"passed\" | \"failed\") => ({ startedAt: new Date(iso), status });\n    const days = dailyPassRate(\n      [\n        at(\"2026-12-23T08:00:00Z\", \"passed\"),\n        at(\"2026-12-23T09:00:00Z\", \"passed\"),\n        at(\"2026-12-23T10:00:00Z\", \"passed\"),\n        at(\"2026-12-23T11:00:00Z\", \"failed\"),\n      ],\n      NOW,\n    );\n\n    const text = visibleText(renderToStaticMarkup(createElement(PassRateChart, { days })));\n\n    // Any wording that tells the user a line needs more days, or that there is only one so far.\n    expect(text).toMatch(\n      /\\b(two|2|more than (one|1|a single)|another|a second|more)\\b[^.]{0,30}\\bdays?\\b|\\b(one|1|single) day\\b|\\bonly (today|one|1)\\b|\\btomorrow\\b/i,\n    );\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/components/pass-rate-chart.tsx",
+          "old_text": "Days without results are left blank.</figcaption>",
+          "new_text": "Days without results are left blank.{withData.length === 1 ? \" A line appears once there are results on at least two days.\" : \"\"}</figcaption>"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "When all results are from one day, the pass rate chart shows only a tiny dot at the right edge and nothing says why. A line needs two neighbouring days with results. The caption under the chart already gives that day's percentage, so only the explanation is missing. The requirements do not cover this case, so please confirm the expected behaviour. A trial fix adding one sentence to the caption passed the new test and the project's unit tests.",
+      "steps": [
+        "Create a new project.",
+        "Upload a few test runs, all on the same day.",
+        "Open the dashboard and look at \"Pass rate, last 30 days\"."
+      ],
+      "expected": "The page says the chart needs more than one day to draw a line, and shows today's pass rate.",
+      "actual": "Axes, no line, and a small dot at the right edge. The caption reads \"Most recent day with results, <date>: N%. Days without results are left blank.\" It does not say why there is no line.",
+      "escape": {
+        "reason": "requirement_gap",
+        "explanation": "The requirements ask for a line chart and for helpful empty states. They say nothing about a chart with data for only one day, which is not empty but cannot draw a line. So no test could expect a message. The existing tests check the daily numbers only, and none renders the chart component.",
+        "evidence": [
+          {
+            "path": "specs/03-dashboard.md",
+            "quote": "**REQ-DASH-001:** The home page shows suite pass rate per day for the last 30 days as a line chart."
+          },
+          {
+            "path": "specs/03-dashboard.md",
+            "quote": "**REQ-DASH-006:** Empty states explain what to do next, for example how to upload the first report."
+          },
+          {
+            "path": "src/lib/pass-rate.test.ts",
+            "quote": "it(\"REQ-DASH-001: marks days with no results as null, not 0%\", () => {"
+          }
+        ],
+        "prevention": "Add to REQ-DASH-001 what the chart shows when fewer than two days have results. Then add render tests for PassRateChart with zero, one and several days. Also decide what to show for isolated days separated by gaps, which draw no line either."
+      },
+      "specification": [
+        {
+          "path": "specs/03-dashboard.md",
+          "quote": "**REQ-DASH-001:** The home page shows suite pass rate per day for the last 30 days as a line chart."
+        },
+        {
+          "path": "specs/03-dashboard.md",
+          "quote": "**REQ-DASH-006:** Empty states explain what to do next, for example how to upload the first report."
+        }
+      ],
+      "questions": [
+        "Is a sentence explaining that a line needs two days enough, or should the single day's percentage also be shown more prominently than in the caption?"
+      ]
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": false,
+            "message": "AssertionError: expected ' 0% 50% 100% 2026-11-24 2026-12-23 Pa…' to match /\\b(two|2|more than (one|1|a single)|…/i"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": false,
+            "message": "AssertionError: expected ' 0% 50% 100% 2026-11-24 2026-12-23 Pa…' to match /\\b(two|2|more than (one|1|a single)|…/i"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": false,
+            "message": "AssertionError: expected ' 0% 50% 100% 2026-11-24 2026-12-23 Pa…' to match /\\b(two|2|more than (one|1|a single)|…/i"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "PassRateChart on a new project REQ-DASH-001: says why there is no line when all results are from today",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}

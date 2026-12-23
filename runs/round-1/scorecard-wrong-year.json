@@ -1,0 +1,310 @@
+{
+  "bug": "scorecard-wrong-year",
+  "target": "scorecard",
+  "commit": "d2f3b696aa5f401acbfbd2ff2facf64f8ae53a35",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:44:45.097Z",
+  "seconds": 39,
+  "turns": 14,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Published summary has a date that is a year off",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "72 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/summary/summary.ts",
+        "result": "src/lib/summary/summary.ts, lines 1 to 84 of 84",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/summary/summary.test.ts",
+        "result": "src/lib/summary/summary.test.ts, lines 1 to 85 of 85",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "docs/requirements.md",
+        "result": "docs/requirements.md, lines 1 to 167 of 167",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "data/summaries/2026-W51.json",
+        "result": "data/summaries/2026-W51.json, lines 1 to 8 of 8",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"final only after\" in .",
+        "result": "1 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "scripts/summarize.ts",
+        "result": "scripts/summarize.ts, lines 1 to 69 of 69",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"usableSummary\" in .",
+        "result": "9 matches",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"after the last deployment\" in .",
+        "result": "3 matches",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/lib/summary/summary-date.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/lib/summary/summary.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/lib/summary/summary-date.bug.test.ts",
+      "source": "import { describe, expect, it } from \"vitest\";\nimport type { MetricValue } from \"../metrics.ts\";\nimport type { OkrReport } from \"../okr-score.ts\";\nimport { buildFacts, summaryProblem, usableSummary } from \"./summary.ts\";\n\nconst metrics: Record<string, MetricValue> = {\n  \"change-failure-rate\": { id: \"change-failure-rate\", value: null, n: 55, lowSample: false, note: \"final once 7 days have passed after the last deployment, on 2026-12-27\" },\n};\n// The quarter puts \"2027\" in the facts; the note puts \"12\" and \"27\" there.\nconst okrs: OkrReport = { quarter: \"2027-Q1\", elapsed: 0, objectives: [] };\nconst facts = buildFacts({ week: \"2026-W51\", partial: true, metrics, okrs });\n\nconst text = \"Data is missing for change failure rate, which is final only after 2027-12-27.\";\n\ndescribe(\"a date that is not in the facts\", () => {\n  it(\"REQ-SUM-002: fails the summary check\", () => {\n    expect(facts).not.toContain(\"2027-12-27\");\n    expect(summaryProblem(text, facts)).not.toBeNull();\n  });\n\n  it(\"REQ-SUM-002: keeps a stored summary with that date off the report\", () => {\n    const stored = { week: \"2026-W51\", createdAt: \"2026-12-20T22:45:08Z\", modelUsed: null, facts, text };\n    expect(usableSummary(stored, facts)).toBeUndefined();\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/lib/summary/summary.ts",
+          "old_text": "  const bad = unsupportedNumbers(text, facts);\n",
+          "new_text": "  const dates = (s: string) => s.match(/\\d{4}-\\d{2}-\\d{2}/g) ?? [];\n  const badDates = dates(text).filter((d) => !dates(facts).includes(d));\n  if (badDates.length > 0) return `the summary states dates that are not in the facts: ${badDates.join(\", \")}`;\n  const bad = unsupportedNumbers(text, facts);\n"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": true,
+            "message": ""
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "The summary check lets through a date that is not in the facts. It splits 2027-12-27 into 2027, 12 and 27 and checks each number on its own. All three are in this week's facts: 2027 from \"2027-Q1\", 12 and 27 from \"2026-12-27\". So the wrong date was published. The stored text reads \"final only after 2027-12-27 is not stated, the facts say 2026-12-27\", so the model's sentence is also garbled. The trial fix was thrown away.",
+      "steps": [
+        "Use facts that contain \"2027-Q1\" and \"on 2026-12-27\".",
+        "Check a summary that says \"final only after 2027-12-27\".",
+        "summaryProblem returns null, and usableSummary returns the text for the report."
+      ],
+      "expected": "The summary fails the check, and the report does not show it, because 2027-12-27 is not in the facts.",
+      "actual": "The check passes and the summary is shown with the wrong date.",
+      "escape": {
+        "reason": "untested_input",
+        "explanation": "The number check has tests, but none gives it a summary with a date. They use counts, percentages, a thousands separator and \"2027-Q1\". None covers a value made of several numbers that each appear somewhere else in the facts. The requirement also speaks only of numbers, not dates.",
+        "evidence": [
+          {
+            "path": "src/lib/summary/summary.test.ts",
+            "quote": "expect(unsupportedNumbers(\"88 cases are left to automate and coverage is 32%.\", facts)).toEqual([\"88\", \"32\"]);"
+          },
+          {
+            "path": "src/lib/summary/summary.test.ts",
+            "quote": "expect(unsupportedNumbers(\"50 deployments, 32.3% coverage (42 of 130), score 0.0 in 2027-Q1.\", facts)).toEqual([]);"
+          }
+        ],
+        "prevention": "Check dates, weeks and quarters as whole values, and test with wrong ones built from parts found in the facts. Say in REQ-SUM-002 that this is required. After the fix, regenerate data/summaries/2026-W51.json, or the report will drop the summary because it fails the check."
+      },
+      "specification": [
+        {
+          "path": "docs/requirements.md",
+          "quote": "every number in the summary must appear in those facts. A summary that is empty, uses markdown or\n  states any other number"
+        }
+      ],
+      "questions": []
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": false,
+            "message": "AssertionError: expected null not to be null"
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": false,
+            "message": "AssertionError: expected 'Data is missing for change failure ra…' to be undefined"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": false,
+            "message": "AssertionError: expected null not to be null"
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": false,
+            "message": "AssertionError: expected 'Data is missing for change failure ra…' to be undefined"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": false,
+            "message": "AssertionError: expected null not to be null"
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": false,
+            "message": "AssertionError: expected 'Data is missing for change failure ra…' to be undefined"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": true,
+            "message": ""
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": true,
+            "message": ""
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+            "passed": true,
+            "message": ""
+          },
+          {
+            "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+              "passed": true,
+              "message": ""
+            },
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+              "passed": true,
+              "message": ""
+            },
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: fails the summary check",
+              "passed": true,
+              "message": ""
+            },
+            {
+              "title": "a date that is not in the facts REQ-SUM-002: keeps a stored summary with that date off the report",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}
