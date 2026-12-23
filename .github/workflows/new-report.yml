@@ -1,0 +1,59 @@
+name: New bug report
+
+# Runs only when someone who can label issues adds "reproduce" (REQ-NEW-001). The issue text reaches
+# the script through environment variables, never through a shell command. The job that talks to
+# Claude cannot write to the repo, and the job that posts never holds the Claude token (REQ-NEW-002).
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: new-report-${{ github.event.issue.number }}
+
+jobs:
+  reproduce:
+    if: github.event.label.name == 'reproduce'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code@2.1.357
+      - run: docker pull --quiet node:22
+      - name: Give the report to Claude
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: npm run bug -- --out result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: result/
+
+  post:
+    needs: reproduce
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: result
+      - name: Post the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --body-file result.md

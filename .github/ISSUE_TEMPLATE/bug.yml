@@ -1,0 +1,21 @@
+name: Bug report to turn into a test
+description: Describe a problem in one of the projects. Claude tries to reproduce it once the owner approves.
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - Flaky Test Radar
+        - Radar end-to-end tests
+        - QA team kit
+        - Quality scorecard
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw and what you expected. This is public, so leave out anything private.
+    validations:
+      required: true
