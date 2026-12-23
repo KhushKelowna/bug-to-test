@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("REQ-SITE-001: opens every bug from the list, with its report", async ({ page }) => {
   await page.goto("/");
   const links = page.locator("[data-testid^=open-]");
-  await expect(links).toHaveCount(13);
+  await expect(links).toHaveCount(14);
   for (const link of await links.all()) {
     const id = (await link.getAttribute("href"))?.slice(1) ?? "";
     await link.click();
@@ -57,6 +57,6 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("REQ-SITE-004: everything is readable without JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("http://127.0.0.1:4173/");
-  await expect(page.locator("#cases > article:visible")).toHaveCount(13);
+  await expect(page.locator("#cases > article:visible")).toHaveCount(14);
   await page.close();
 });

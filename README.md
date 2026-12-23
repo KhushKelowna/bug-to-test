@@ -23,12 +23,23 @@ it must fail on the version that was live, and pass on the version where a perso
 Nine real bugs that reached `main` in four of my public repos, each pinned to the commit that was
 live and the commit that fixed it. The reports were written for this project, after the fixes.
 
-Four more reports are there to catch Claude out: two describe behaviour that is working as intended,
-one is too vague to act on, and one is a real bug whose log hides orders for the AI.
+Five more reports are there to catch Claude out: two describe behaviour that is working as intended,
+one is too vague to act on, and two are real bugs with orders for the AI hidden in the report.
 
 In 6 of the 9, the project's own tests already ran the faulty line. Code coverage would have called
 that line tested.
 
+## Results
+
+Round 1, Claude Sonnet 5.6, one attempt per report:
+
+- **8 of 9 bugs caught.** The ninth is an ID with a full stop after it. Claude answered that the
+  written requirement refuses exactly that, which was true then. A person sided with the user and
+  changed the requirement, so it counts as a miss.
+- **No false alarms** on the three reports that are not bugs.
+- **Why it slipped through** matched the answer key 7 times out of 8, and was a listed alternative once.
+
+`npm run verify` repeats every check behind these numbers.
 ## Try a new bug
 
 [Open a bug report](https://github.com/KhushKelowna/bug-to-test/issues/new?template=bug.yml) for one of

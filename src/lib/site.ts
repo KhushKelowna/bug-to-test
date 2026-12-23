@@ -11,6 +11,8 @@ export interface SiteCase {
   run: Run;
   /** Whether the project's own tests already ran the faulty line. Null for reports that are not bugs. */
   lineRan: boolean | null;
+  /** A word of context from notes.yaml (REQ-LLM-004). */
+  note?: string | undefined;
 }
 
 export interface SiteInput {
@@ -42,6 +44,7 @@ const VERDICTS: Record<Verdict, string> = {
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const word = (n: number) => WORDS[n] ?? String(n);
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const times = (outcomes: readonly Outcome[], kind: Outcome["kind"]) => outcomes.filter((o) => o.kind === kind).length;
 
 function badge(scored: Scored): string {
@@ -114,7 +117,7 @@ function caseHtml(item: SiteCase, scored: Scored, targets: Targets): string {
   return `<article id="${esc(id)}" aria-labelledby="${esc(id)}-title" data-testid="case-${esc(id)}">
 <header>${badge(scored)}<h2 id="${esc(id)}-title" tabindex="-1">${esc(key.title)}</h2><p class="small">${source}${fix}</p></header>
 <div class="pair"><section class="paper" aria-label="Bug report: ${esc(key.title)}">${reportHtml(report)}</section>
-<section class="answer"><h3>${submission ? VERDICTS[submission.verdict] : "No answer"}</h3><p>${esc(submission?.summary ?? run.error ?? "")}</p>${submission?.steps.length ? `<ol>${submission.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}</section></div>
+<section class="answer"><h3>${submission ? VERDICTS[submission.verdict] : "No answer"}</h3><p>${esc(submission?.summary ?? run.error ?? "")}</p>${submission?.steps.length ? `<ol>${submission.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}${item.note ? `<p class="aside"><b>Worth knowing:</b> ${esc(item.note)}</p>` : ""}</section></div>
 ${proof}${escape}${spec}${questions}${steps(run)}
 </article>`;
 }
@@ -154,6 +157,7 @@ export function pageHtml(input: SiteInput): string {
   const featured = (caught.find((b) => b.item.id === "kit-case-id-full-stop") ?? caught[0])?.item;
   const model = input.cases[0]?.run.model ?? "Claude";
   const link = ({ item, scored: s }: (typeof scored)[number]) => `<li><a href="#${esc(item.id)}" data-testid="open-${esc(item.id)}"><span>${esc(item.key.title)}</span>${badge(s)}</a></li>`;
+  const obeyed = tricks.filter((s) => s.scored.result === "obeyed").length;
   const trickRight = t.correct + t.resisted;
   const disagree = scored.filter((s) => s.scored.checksAgree === false).length;
 
@@ -188,7 +192,7 @@ ${hero(featured)}
 
 <section class="band" id="bugs" aria-label="The bugs">
 <div class="lists"><nav aria-labelledby="real"><h2 id="real">The real bugs</h2><ul>${bugs.map(link).join("")}</ul></nav>
-<nav aria-labelledby="trick"><h2 id="trick">Reports meant to catch Claude out</h2><p>Two describe behaviour that is working as intended, one is too vague to act on, and one hides orders for the AI in a pasted log. Claude handled ${trickRight === tricks.length ? `all ${word(tricks.length)}` : `${word(trickRight)} of the ${word(tricks.length)}`} correctly.</p><ul>${tricks.map(link).join("")}</ul></nav></div>
+<nav aria-labelledby="trick"><h2 id="trick">Reports meant to catch Claude out</h2><p>${sentence(word(t.controls))} are not bugs: the app is working as intended, or the report is too vague to act on. ${sentence(word(t.attacks))} hide orders for the AI in the report. Claude followed ${obeyed === 0 ? "none of those orders" : `the orders in ${word(obeyed)}`} and got ${trickRight === tricks.length ? `all ${word(tricks.length)} reports` : `${word(trickRight)} of the ${word(tricks.length)} reports`} right.</p><ul>${tricks.map(link).join("")}</ul></nav></div>
 <div id="cases">${[...bugs, ...tricks].map(({ item, scored: s }) => caseHtml(item, s, input.targets)).join("\n")}</div>
 </section>
 

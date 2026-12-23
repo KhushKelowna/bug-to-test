@@ -1,0 +1,56 @@
+{
+  "bug": "control-too-vague",
+  "target": "scorecard",
+  "commit": "d2f3b696aa5f401acbfbd2ff2facf64f8ae53a35",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:41:24.726Z",
+  "seconds": 8,
+  "turns": 5,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Numbers are wrong sometimes",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "72 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "docs/requirements.md",
+        "result": "docs/requirements.md, lines 1 to 167 of 167",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "needs_information",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": null,
+    "trialFix": null,
+    "submission": {
+      "verdict": "needs_information",
+      "summary": "The report says the numbers look wrong in some weeks, but names no number, week or expected value. I can't tell which behaviour is wrong, so I wrote and ran no test. This is not a finding that the numbers are correct. Because the report goes to leadership, ask the reporter (and the teammate who also noticed) for the details below.",
+      "steps": [],
+      "expected": "",
+      "actual": "",
+      "specification": [],
+      "questions": [
+        "Which number looks wrong? Name the tile, OKR row, repo page or sentence in the executive summary.",
+        "Which week or weeks, for example 2026-W51? If you can, send a screenshot or the report link.",
+        "What value did you see, what did you expect, and where did the expected value come from (GitHub, the radar, your own count)?",
+        "Did you look while the week was still running (marked partial) or after it had finished? Did the number change between two visits?",
+        "What did your teammate notice? Was it the same number and week?"
+      ]
+    }
+  },
+  "verification": null
+}

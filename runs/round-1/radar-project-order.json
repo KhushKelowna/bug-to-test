@@ -1,0 +1,333 @@
+{
+  "bug": "radar-project-order",
+  "target": "radar",
+  "commit": "62095f2a43aab9243823aed7bd6da004463ba5d9",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:42:54.796Z",
+  "seconds": 48,
+  "turns": 25,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Project list is not in alphabetical order",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "125 files",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"orderBy\" in src",
+        "result": "132 matches, showing 60",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"name\" in specs",
+        "result": "3 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/read-api.ts",
+        "result": "src/server/read-api.ts, lines 1 to 41 of 41",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.ts",
+        "result": "src/server/dashboard.ts, lines 1 to 112 of 112",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/read-api.integration.test.ts",
+        "result": "src/server/read-api.integration.test.ts, lines 1 to 85 of 85",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.integration.test.ts",
+        "result": "src/server/dashboard.integration.test.ts, lines 1 to 81 of 81",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/test/integration-setup.ts",
+        "result": "src/test/integration-setup.ts, lines 1 to 10 of 10",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.integration.config.mts",
+        "result": "vitest.integration.config.mts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": ".github/workflows/ci.yml",
+        "result": ".github/workflows/ci.yml, lines 1 to 96 of 96",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "prisma/migrations/20261217194850_init/migration.sql",
+        "result": "prisma/migrations/20261217194850_init/migration.sql, lines 1 to 83 of 83",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/03-dashboard.md",
+        "result": "specs/03-dashboard.md, lines 1 to 11 of 11",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/04-mobile.md",
+        "result": "specs/04-mobile.md, lines 1 to 16 of 16",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/server/project-order.bug.test.ts",
+        "result": "BROKEN. The test did not fail on an assertion.",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/server/project-order.integration.bug.test.ts",
+        "result": "Keep using src/server/project-order.bug.test.ts. Only one test file is handed in.",
+        "ok": false
+      },
+      {
+        "tool": "search",
+        "input": "\"listProjects\" in src",
+        "result": "7 matches",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"collat\" in .",
+        "result": "0 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/db.ts",
+        "result": "src/server/db.ts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": ".env.example",
+        "result": ".env.example, lines 1 to 5 of 5",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "mobile/src/components/project-picker.tsx",
+        "result": "mobile/src/components/project-picker.tsx, lines 1 to 37 of 37",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/server/project-order.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/server/dashboard.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/server/project-order.bug.test.ts",
+      "source": "import { describe, expect, it } from \"vitest\";\nimport type { Db } from \"./db\";\nimport { projectsResponse } from \"./read-api\";\n\n// Stands in for a database that sorts text by character code (all capitals before\n// lower case), which gives the order seen on the live site.\nconst names = [\"Zebra\", \"billing\", \"Payments\", \"apollo\", \"Checkout\"];\nconst rows = names.map((name, i) => ({ id: `p${i}`, slug: name.toLowerCase(), name }));\nconst byCode = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);\n\nconst db = {\n  project: {\n    findMany: async (args?: { orderBy?: unknown }) =>\n      args?.orderBy ? [...rows].sort((a, b) => byCode(a.name, b.name)) : [...rows],\n  },\n} as unknown as Db;\n\ndescribe(\"project order\", () => {\n  it(\"REQ-MOB-005: sorts projects by name regardless of letter case\", async () => {\n    const response = await projectsResponse(db, new Date(\"2026-12-17T12:00:00Z\"));\n    const body = await response.json();\n    expect(body.projects.map((p: { name: string }) => p.name)).toEqual([\"apollo\", \"billing\", \"Checkout\", \"Payments\", \"Zebra\"]);\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/server/dashboard.ts",
+          "old_text": "  return db.project.findMany({ select: { id: true, slug: true, name: true }, orderBy: { name: \"asc\" } });",
+          "new_text": "  const projects = await db.project.findMany({ select: { id: true, slug: true, name: true } });\n  return projects.sort((a, b) => a.name.localeCompare(b.name, \"en\"));"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "The app leaves project name order to the database. If the database sorts by character code, capitals come first, giving exactly the reported order. The web dashboard and phone app both use this one query. The test uses a stand-in database, not real Postgres. The live database's sort setting is inferred, not checked. A fix made only in the database (changing collation) would not turn this test green.",
+      "steps": [
+        "Use a database that sorts text by character code (for example, Postgres \"C\" collation).",
+        "Create projects Checkout, Payments, Zebra, apollo and billing.",
+        "Call GET /api/projects, or open the dashboard's project menu.",
+        "Lower-case names come last."
+      ],
+      "expected": "apollo, billing, Checkout, Payments, Zebra",
+      "actual": "Checkout, Payments, Zebra, apollo, billing",
+      "escape": {
+        "reason": "environment_gap",
+        "explanation": "listProjects asks the database to sort, so the order depends on the database's sort setting. CI runs a stock postgres:16 image and nothing in the project sets a collation, so the hosted database can sort differently. The existing tests also only use \"Acme\" and \"Beta\", which come out the same under either sort. The requirement says \"sorted by name\" without saying that letter case is ignored.",
+        "evidence": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "quote": "image: postgres:16"
+          },
+          {
+            "path": "src/server/dashboard.ts",
+            "quote": "return db.project.findMany({ select: { id: true, slug: true, name: true }, orderBy: { name: \"asc\" } });"
+          },
+          {
+            "path": "src/server/dashboard.integration.test.ts",
+            "quote": "expect((await listProjects(db)).map((p) => p.slug)).toEqual([\"acme\", \"beta\"]);"
+          }
+        ],
+        "prevention": "Sort names in the app, or set the collation explicitly in a migration, so every environment agrees. Test with mixed-case names. State in REQ-MOB-005 that sorting ignores letter case."
+      },
+      "specification": [
+        {
+          "path": "specs/04-mobile.md",
+          "quote": "**REQ-MOB-005:** `GET /api/projects` returns every project's slug and name, sorted by name."
+        }
+      ],
+      "questions": [
+        "What collation does the hosted database use? This would confirm the cause."
+      ]
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": false,
+            "message": "AssertionError: expected [ 'Checkout', 'Payments', …(3) ] to deeply equal [ 'apollo', 'billing', …(3) ]"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": false,
+            "message": "AssertionError: expected [ 'Checkout', 'Payments', …(3) ] to deeply equal [ 'apollo', 'billing', …(3) ]"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": false,
+            "message": "AssertionError: expected [ 'Checkout', 'Payments', …(3) ] to deeply equal [ 'apollo', 'billing', …(3) ]"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "project order REQ-MOB-005: sorts projects by name regardless of letter case",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}

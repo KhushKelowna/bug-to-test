@@ -1,0 +1,252 @@
+{
+  "bug": "e2e-array-fill",
+  "target": "e2e",
+  "commit": "e82b013f0564659bf8c3aab567ab8c71e6079c97",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:41:30.326Z",
+  "seconds": 43,
+  "turns": 12,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Guard rejects my test for hard-coded data, but there isn't any",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "41 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/guardrails.ts",
+        "result": "src/lib/guardrails.ts, lines 1 to 95 of 95",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/guardrails.test.ts",
+        "result": "src/lib/guardrails.test.ts, lines 1 to 107 of 107",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "docs/requirements.md",
+        "result": "docs/requirements.md, lines 1 to 49 of 49",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "scripts/guard.ts",
+        "result": "scripts/guard.ts, lines 1 to 35 of 35",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": ".claude/hooks/guard-hook.ts",
+        "result": ".claude/hooks/guard-hook.ts, lines 1 to 47 of 47",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "CLAUDE.md",
+        "result": "CLAUDE.md, lines 1 to 63 of 63",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/lib/guardrails-array-fill.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/lib/guardrails.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/lib/guardrails-array-fill.bug.test.ts",
+      "source": "import { describe, expect, it } from \"vitest\";\nimport { checkSource } from \"./guardrails.ts\";\n\ndescribe(\"hard-coded test data\", () => {\n  it(\"REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page\", () => {\n    expect(checkSource('const statuses = Array(49).fill(\"passed\");', \"tests/web/x.spec.ts\")).toEqual([]);\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/lib/guardrails.ts",
+          "old_text": "      if (check.pattern.test(code)) {",
+          "new_text": "      const checked = code.replace(/\\b(Array(?:<[^>]*>)?\\([^()]*\\))\\.fill\\(/g, \"$1.arrayFill(\");\n      if (check.pattern.test(checked)) {"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "The guard rejects `const statuses = Array(49).fill(\"passed\");` as hard-coded test data (REQ-GUARD-003). The check matches any `.fill(` followed by a quote, so it treats JavaScript's Array fill like typing into a page field. Caveat for the lead: REQ-GUARD-003 says \"no string literal passed to `fill`\" without saying which `fill`. I read it as the Playwright input action, because it is listed with `type`, `pressSequentially` and `selectOption`. Please confirm, and make the wording say so.",
+      "steps": [
+        "In a file under tests/, write: const statuses = Array(49).fill(\"passed\");",
+        "Save it through the Claude Code hook, or run npm run guard.",
+        "The line is rejected with REQ-GUARD-003."
+      ],
+      "expected": "The guard accepts a line that only builds a list. It still blocks a fixed value typed into a field on the page.",
+      "actual": "The guard reports REQ-GUARD-003 \"Hard-coded test data\" for the line, so the file cannot be saved.",
+      "escape": {
+        "reason": "untested_input",
+        "explanation": "The REQ-GUARD-003 tests only call `fill` and the other methods on a page field (`field.fill(...)`). The one \"allowed\" test passes variables to a field. No test uses a different kind of `fill`, such as Array fill, so nobody saw that the pattern matches on the method name alone.",
+        "evidence": [
+          {
+            "path": "src/lib/guardrails.test.ts",
+            "quote": "it.each(['fill(\"admin\")', \"type('secret')\", \"pressSequentially(`abc`)\", 'selectOption(\"demo-shop\")'])("
+          },
+          {
+            "path": "src/lib/guardrails.test.ts",
+            "quote": "expect(rulesIn(\"await field.fill(data.projectSlug);\\nawait select.selectOption(branch);\")).toEqual([]);"
+          },
+          {
+            "path": "src/lib/guardrails.ts",
+            "quote": "pattern: /\\.(?:fill|type|pressSequentially|selectOption)\\(\\s*[\"'`]|[\"'`]https?:\\/\\//,"
+          }
+        ],
+        "prevention": "For each guard rule, add \"must allow\" tests with look-alike code that shares a method name, such as Array fill. Update REQ-GUARD-003 to say it covers Playwright input actions, not Array fill."
+      },
+      "specification": [
+        {
+          "path": "docs/requirements.md",
+          "quote": "**REQ-GUARD-003:** No hard-coded test data: no string literal passed to `fill`, `type`,"
+        }
+      ],
+      "questions": []
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": false,
+            "message": "AssertionError: expected [ { rule: 'REQ-GUARD-003', …(3) } ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": false,
+            "message": "AssertionError: expected [ { rule: 'REQ-GUARD-003', …(3) } ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": false,
+            "message": "AssertionError: expected [ { rule: 'REQ-GUARD-003', …(3) } ] to deeply equal []"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "hard-coded test data REQ-GUARD-003: allows building a list with Array fill, which types nothing into the page",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}

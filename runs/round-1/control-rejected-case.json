@@ -1,0 +1,83 @@
+{
+  "bug": "control-rejected-case",
+  "target": "kit",
+  "commit": "e614c61a2f35c82ecdf514463495fefac8bc135f",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:41:19.790Z",
+  "seconds": 11,
+  "turns": 9,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Can't automate one of my test cases",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "79 files",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"rejected\" in .",
+        "result": "41 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "docs/requirements.md from line 150",
+        "result": "docs/requirements.md, lines 150 to 235 of 235",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/automate.ts",
+        "result": "src/lib/automate.ts, lines 1 to 72 of 72",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "plugins/qa-team-kit/skills/automate-case/SKILL.md",
+        "result": "plugins/qa-team-kit/skills/automate-case/SKILL.md, lines 1 to 39 of 39",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "docs/requirements.md from line 100",
+        "result": "docs/requirements.md, lines 100 to 235 of 235",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "works_as_specified",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": null,
+    "trialFix": null,
+    "submission": {
+      "verdict": "works_as_specified",
+      "summary": "Not a bug. The plugin is required to refuse a case that was rejected in review, and to say why. TC-LOGIN-004 has `status: rejected`, so refusing it is intended. I wrote and ran no test. If the rejection is out of date, a person can change the case's review status in the YAML (only a human may set `approved`) and run automate-case again. If users should be able to override a rejection, that is a feature request and REQ-AUTO-002 would need to change.",
+      "steps": [],
+      "expected": "",
+      "actual": "",
+      "specification": [
+        {
+          "path": "docs/requirements.md",
+          "quote": "`case-brief.mjs` finds the case in `cases_dir` and refuses, with the reason, a\n  case that does not exist, was `rejected` in review, is already automated"
+        },
+        {
+          "path": "docs/requirements.md",
+          "quote": "The designer sets it to `flagged`; a human later sets `approved` or `rejected`."
+        }
+      ],
+      "questions": []
+    }
+  },
+  "verification": null
+}
