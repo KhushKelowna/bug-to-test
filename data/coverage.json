@@ -12,7 +12,7 @@
   "kit-guard-silently-off": {
     "path": "scripts/guard-hook.ts",
     "line": 28,
-    "ran": false
+    "ran": true
   },
   "radar-one-day-chart": {
     "path": "src/components/pass-rate-chart.tsx",
