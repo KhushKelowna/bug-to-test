@@ -1,0 +1,36 @@
+{
+  "name": "bug-to-test",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:sandbox": "vitest run --config vitest.sandbox.config.ts",
+    "validate": "tsx scripts/validate.ts",
+    "prepare:bugs": "tsx scripts/prepare.ts",
+    "reference": "tsx scripts/reference.ts",
+    "round": "tsx scripts/round.ts",
+    "verify": "tsx scripts/verify.ts",
+    "bug": "tsx scripts/bug.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "tsx": "4.23.16",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}
