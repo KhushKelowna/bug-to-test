@@ -1,0 +1,72 @@
+name: Live round
+
+# Gives the reports to Claude Code on the owner's plan (CLAUDE_CODE_OAUTH_TOKEN), never an API key
+# (REQ-LLM-001), and commits the recorded runs to the pull request's branch.
+#
+# - Label "token-check": one tiny call that proves the token works.
+# - Label "live-round": run the round named in round.txt. Reports that already have a run are skipped.
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.357
+
+jobs:
+  token:
+    if: github.event.label.name == 'token-check' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: npm install -g @anthropic-ai/claude-code@$CLAUDE_CODE_VERSION
+      - name: One small call
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::error::The CLAUDE_CODE_OAUTH_TOKEN repository secret is missing."
+            exit 1
+          fi
+          echo "Reply with the word ready." | claude -p --model claude-haiku-5-5 --tools "" --no-session-persistence
+
+  round:
+    if: github.event.label.name == 'live-round' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code@$CLAUDE_CODE_VERSION
+      - run: docker pull --quiet node:22
+      - run: npm run prepare:bugs
+      - name: Give every report to Claude
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: npm run round -- --round "$(cat round.txt)"
+      - name: Commit the recorded runs
+        if: always()
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs
+          if git diff --cached --quiet; then echo "Nothing new to record."; exit 0; fi
+          git commit -m "chore: record $(cat round.txt)" -m "Recorded by the Live round workflow (run ${{ github.run_id }})."
+          git push origin "HEAD:$BRANCH"
