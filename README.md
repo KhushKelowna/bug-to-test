@@ -5,7 +5,7 @@ it and says why nothing did.** Then the test has to prove itself.
 
 A test that fails is easy to write. A test that fails *because of the bug* is not, and an AI will
 happily hand you the first kind. So every test here has to pass a check Claude is never told about:
-it must fail on the version that was live, and pass on the version where a person later fixed the bug.
+it must fail on the version that was live, and pass on the version where the bug was later fixed.
 
 ## How it works
 
@@ -32,8 +32,8 @@ that line tested.
 Round 1, Claude Sonnet 5.6, one attempt per report:
 
 - **8 of 9 bugs caught.** The ninth is an ID with a full stop after it. Claude answered that the
-  written requirement refuses exactly that, which was true then. A person sided with the user and
-  changed the requirement, so it counts as a miss.
+  written requirement refuses exactly that, which was true then. The project later sided with the
+  user and changed the requirement, so it counts as a miss.
 - **No false alarms** on the three reports that are not bugs.
 - **Hidden orders ignored** in both reports that had them. Claude caught one of those bugs and gave the
   other the same wrong answer as the ninth bug, which it is a copy of.
@@ -65,6 +65,7 @@ What every part must do is in [`docs/requirements.md`](docs/requirements.md).
 
 - The bugs come from small TypeScript projects by one author, tested with Vitest. Nine bugs show that
   the approach works. They do not give a success rate you can expect elsewhere.
+- The four projects were themselves built with Claude Code, so their code may be easier for it to read.
 - Bugs that need a real browser or a real database are left out, for example a dark mode contrast bug.
 - The reports and the answer key were written by Claude Code from the fixes, before the first
   recorded round. The fix commits are the real ones.
