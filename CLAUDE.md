@@ -24,7 +24,7 @@ existing tests, and proves the test on the real buggy and fixed versions. Writte
 ## Stack
 
 - TypeScript (strict, ES modules, `tsx`), Vitest, ESLint, `yaml`, `zod`,
-  `@modelcontextprotocol/sdk`, Docker. Node 22+.
+  `@modelcontextprotocol/sdk`, Docker, Playwright and axe for the site. Node 22+.
 - Pure logic goes in `src/lib/` with unit tests. `src/sandbox/` and `src/mcp/` do the I/O.
 - No `any`. Validate external input with zod.
 - Model calls use `claude -p` with `CLAUDE_CODE_OAUTH_TOKEN`. Never an API key.
@@ -33,6 +33,8 @@ existing tests, and proves the test on the real buggy and fixed versions. Writte
 
 - `npm run lint` / `npm run typecheck` / `npm test` / `npm run validate`: before every commit.
 - `npm run test:sandbox` / `npm run reference` / `npm run verify`: need Docker, no model.
+- `npm run build` then `npm run e2e` builds and checks the site (`CHROMIUM_PATH` uses an installed
+  Chromium). The site is made by `src/lib/site.ts` from recorded files only.
 - Live rounds run in GitHub Actions: set `round.txt`, then add the `live-round` label to the PR.
 
 ## Git

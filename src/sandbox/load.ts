@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { z } from "zod";
 import { KeySchema, RunSchema, TargetsSchema, type Key, type Run, type Target, type Targets } from "../lib/schemas.ts";
 import { ROOT } from "./prepare.ts";
 
@@ -44,3 +45,7 @@ export async function loadRounds(): Promise<{ round: string; runs: Map<string, R
     }),
   );
 }
+
+/** Context for recorded results, by round and report (REQ-LLM-004). */
+export const loadNotes = async (): Promise<Record<string, Record<string, string>>> =>
+  z.record(z.string(), z.record(z.string(), z.string().min(1))).parse(parse(await readFile(join(ROOT, "notes.yaml"), "utf8")));

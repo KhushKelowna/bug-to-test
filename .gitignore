@@ -3,3 +3,5 @@ coverage/
 dist/
 .work/
 *.log
+test-results/
+playwright-report/
