@@ -7,6 +7,8 @@ A test that fails is easy to write. A test that fails *because of the bug* is no
 happily hand you the first kind. So every test here has to pass a check Claude is never told about:
 it must fail on the version that was live, and pass on the version where a person later fixed the bug.
 
+**[See the results](https://khushkelowna.github.io/bug-to-test/)**
+
 ## How it works
 
 1. **Report.** A bug report in a user's words, with no hint about the code.
@@ -26,6 +28,19 @@ one is too vague to act on, and one is a real bug whose log hides orders for the
 
 In 6 of the 9, the project's own tests already ran the faulty line. Code coverage would have called
 that line tested.
+
+## Try a new bug
+
+[Open a bug report](https://github.com/KhushKelowna/bug-to-test/issues/new?template=bug.yml) for one of
+the four projects. When I approve it, Claude works on the latest version and posts the test on the
+issue. There is no known fix to check against, so Claude also has to show that its test passes with a
+small trial fix while the project's own tests still pass.
+
+On your own machine, with your own Claude plan:
+
+```bash
+npm run bug -- --target kit --report my-bug.md
+```
 
 ## Safety
 
