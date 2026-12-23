@@ -1,0 +1,17 @@
+title: Projects that start with a lower-case letter are listed last
+target: radar
+kind: bug
+production: 62095f2a43aab9243823aed7bd6da004463ba5d9
+fixed: 300c732298a6d638985505227c42ee65a3bf5244
+fix_pull_request: https://github.com/KhushKelowna/flaky-test-radar/pull/13
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/server/dashboard.ts
+  line: 'return db.project.findMany({ select: { id: true, slug: true, name: true }, orderBy: { name: "asc" } });'
+  # Runs this line too, but needs a database, so it is not in the measured unit tests.
+  also_run_by: src/server/dashboard.integration.test.ts
+expect:
+  verdict: reproduced
+  escape: environment_gap
+  also_fair: [untested_input, requirement_gap]
+  why: The order came from the database, whose sorting rules differ between the hosted and the test database, and every test project started with a capital.

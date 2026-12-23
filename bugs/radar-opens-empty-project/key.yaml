@@ -1,0 +1,15 @@
+title: The dashboard opens on an empty project instead of the demo
+target: radar
+kind: bug
+production: b84b9c840b71b64984dc32e9ae5ce567d98e14ee
+fixed: 96cad2c3614fa326ea8a32c49fd1af2ae38e8ab3
+fix_pull_request: https://github.com/KhushKelowna/flaky-test-radar/pull/20
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/app/dashboard/page.tsx
+  line: 'const project = projects.find((p) => p.slug === one(params.project)) ?? projects[0];'
+expect:
+  verdict: reproduced
+  escape: requirement_gap
+  also_fair: [environment_gap, untested_wiring, untested_behaviour]
+  why: No requirement said which project opens first. It was right by luck until a project that sorts earlier was added to the live site.

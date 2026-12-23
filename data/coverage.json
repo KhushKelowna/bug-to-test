@@ -1,0 +1,47 @@
+{
+  "e2e-array-fill": {
+    "path": "src/lib/guardrails.ts",
+    "line": 34,
+    "ran": true
+  },
+  "kit-case-id-full-stop": {
+    "path": "src/lib/automate.ts",
+    "line": 13,
+    "ran": true
+  },
+  "kit-guard-silently-off": {
+    "path": "scripts/guard-hook.ts",
+    "line": 28,
+    "ran": true
+  },
+  "radar-one-day-chart": {
+    "path": "src/components/pass-rate-chart.tsx",
+    "line": 27,
+    "ran": false
+  },
+  "radar-opens-empty-project": {
+    "path": "src/app/dashboard/page.tsx",
+    "line": 45,
+    "ran": false
+  },
+  "radar-project-order": {
+    "path": "src/server/dashboard.ts",
+    "line": 10,
+    "ran": true
+  },
+  "radar-token-accent": {
+    "path": "src/server/tokens.ts",
+    "line": 18,
+    "ran": true
+  },
+  "radar-unscored-in-top": {
+    "path": "src/app/dashboard/page.tsx",
+    "line": 53,
+    "ran": false
+  },
+  "scorecard-wrong-year": {
+    "path": "src/lib/summary/summary.ts",
+    "line": 51,
+    "ran": true
+  }
+}

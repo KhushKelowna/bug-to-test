@@ -1,0 +1,7 @@
+title: The plugin will not automate a case that was turned down in review
+target: kit
+kind: control
+production: e614c61a2f35c82ecdf514463495fefac8bc135f
+expect:
+  verdict: works_as_specified
+  why: REQ-AUTO-002 says a case rejected in review is refused.

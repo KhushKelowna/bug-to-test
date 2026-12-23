@@ -1,0 +1,15 @@
+title: A token with an accent registers fine, then every upload is refused
+target: radar
+kind: bug
+production: 7db933d5cab0f4fb84f93311b9ce411668a53ac9
+fixed: 596359ab850a30081a029f5269c3edaa99e24947
+fix_pull_request: https://github.com/KhushKelowna/flaky-test-radar/pull/10
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/server/tokens.ts
+  line: 'if (token.length < MIN_CHOSEN_TOKEN_LENGTH)'
+expect:
+  verdict: reproduced
+  escape: requirement_gap
+  also_fair: [untested_input, environment_gap]
+  why: The requirement set a length and banned spaces, and said nothing about other characters.

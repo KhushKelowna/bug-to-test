@@ -1,0 +1,353 @@
+{
+  "bug": "radar-opens-empty-project",
+  "target": "radar",
+  "commit": "b84b9c840b71b64984dc32e9ae5ce567d98e14ee",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:42:38.538Z",
+  "seconds": 67,
+  "turns": 29,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Live dashboard opens with nothing on it",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "128 files",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"Demo shop\" in .",
+        "result": "4 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/page.tsx",
+        "result": "src/app/page.tsx, lines 1 to 105 of 105",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/dashboard/page.tsx",
+        "result": "src/app/dashboard/page.tsx, lines 1 to 196 of 196",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.ts",
+        "result": "src/server/dashboard.ts, lines 1 to 114 of 114",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/03-dashboard.md",
+        "result": "specs/03-dashboard.md, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/dashboard.integration.test.ts",
+        "result": "src/server/dashboard.integration.test.ts, lines 1 to 87 of 87",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/00-overview.md",
+        "result": "specs/00-overview.md, lines 1 to 30 of 30",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"demo\" in specs",
+        "result": "2 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.config.mts",
+        "result": "vitest.config.mts, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "scripts/seed-demo.ts",
+        "result": "scripts/seed-demo.ts, lines 1 to 38 of 38",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"cloud\" in .",
+        "result": "6 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/04-mobile.md",
+        "result": "specs/04-mobile.md, lines 1 to 17 of 17",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "README.md",
+        "result": "README.md, lines 1 to 197 of 197",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": ".github/workflows/demo-data.yml",
+        "result": ".github/workflows/demo-data.yml, lines 1 to 84 of 84",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/read-api.integration.test.ts",
+        "result": "src/server/read-api.integration.test.ts, lines 1 to 85 of 85",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.integration.config.mts",
+        "result": "vitest.integration.config.mts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/test/integration-setup.ts",
+        "result": "src/test/integration-setup.ts, lines 1 to 10 of 10",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/lib/ranking.ts",
+        "result": "src/lib/ranking.ts, lines 1 to 17 of 17",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"projects[0]\" in .",
+        "result": "1 matches",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/default-project.integration.bug.test.ts",
+        "result": "BROKEN. The test did not fail on an assertion.",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/default-project.bug.test.ts",
+        "result": "Keep using src/app/dashboard/default-project.integration.bug.test.ts. Only one test file is handed in.",
+        "ok": false
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/scores.ts",
+        "result": "src/server/scores.ts, lines 1 to 65 of 65",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/dashboard/default-project.integration.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/app/dashboard/page.tsx",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/app/dashboard/default-project.integration.bug.test.ts",
+      "source": "import { createElement } from \"react\";\nimport { prerender } from \"react-dom/static\";\nimport { describe, expect, it, vi } from \"vitest\";\nimport Home from \"@/app/page\";\nimport DashboardPage from \"./page\";\n\n// No database needed: an in-memory stand-in holds the two projects from the report.\nvi.mock(\"@/server/db\", () => {\n  const projects = [\n    { id: \"cloud\", slug: \"cloud-test-grid\", name: \"Cloud test grid (sharded runs)\" },\n    { id: \"demo\", slug: \"demo-shop\", name: \"Demo shop\" },\n  ];\n  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);\n  const result = (projectId: string, status: string, commitSha: string, age: number) => ({\n    projectId,\n    testId: `${projectId}-t`,\n    status,\n    test: { suite: \"checkout\", name: \"pays by card\" },\n    run: { commitSha, branch: \"main\", startedAt: hoursAgo(age) },\n  });\n  // Demo shop has repeated commits with mixed outcomes (scored). Cloud test grid has one result (no score).\n  const results = [\n    ...Array.from({ length: 6 }, (_, i) => result(\"demo\", i % 2 ? \"failed\" : \"passed\", `c${i % 3}`, i + 1)),\n    result(\"cloud\", \"passed\", \"g1\", 1),\n  ];\n  const of = (projectId: string) => results.filter((r) => r.projectId === projectId);\n\n  type Query = { where: { projectId?: string; run?: { projectId: string } } };\n  const db = {\n    project: { findMany: async () => projects },\n    run: { findMany: async ({ where }: Query) => (of(where.projectId!).length ? [{ branch: \"main\" }] : []) },\n    result: { findMany: async ({ where }: Query) => of(where.run!.projectId) },\n  };\n  return { getDb: () => db };\n});\n\nasync function render(element: Parameters<typeof prerender>[0]) {\n  const { prelude } = await prerender(element);\n  return new Response(prelude).text();\n}\n\n/** Follows the home page's \"Open the dashboard\" link, as a first-time visitor does. */\nasync function openDashboardFromHome() {\n  const home = await render(createElement(Home));\n  const link = home.match(/<a[^>]*data-testid=\"open-dashboard\"[^>]*>/)![0];\n  const href = link.match(/href=\"([^\"]*)\"/)![1].replaceAll(\"&amp;\", \"&\");\n  const query = Object.fromEntries(new URL(href, \"http://radar.example\").searchParams);\n  return render(createElement(DashboardPage, { searchParams: Promise.resolve(query) }));\n}\n\ndescribe(\"opening the dashboard from the home page\", () => {\n  it(\"REQ-GEN-001: shows the Demo shop sample data to a first-time visitor\", async () => {\n    const html = await openDashboardFromHome();\n    const title = html.match(/data-testid=\"dashboard-title\"[^>]*>([^<]*)</)?.[1];\n    expect(title).toBe(\"Demo shop\");\n    expect(html).toContain('data-testid=\"flaky-row\"');\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/app/dashboard/page.tsx",
+          "old_text": "  const project = projects.find((p) => p.slug === one(params.project)) ?? projects[0];",
+          "new_text": "  const project =\n    projects.find((p) => p.slug === one(params.project)) ?? projects.find((p) => p.slug === \"demo-shop\") ?? projects[0];"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "Confirmed. With no project in the URL, the dashboard opens the first project by name. \"Cloud test grid (sharded runs)\" sorts before \"Demo shop\", so visitors from the home page now land on a project with no scores. The test uses an in-memory stand-in for the database. Despite \"integration\" in its file name, it needs no database; rename it to default-project.bug.test.ts when you take it.",
+      "steps": [
+        "Have the Demo shop project (with scored tests) and the Cloud test grid project (with none).",
+        "Open the home page.",
+        "Click \"Open the dashboard\".",
+        "The dashboard shows Cloud test grid instead of Demo shop."
+      ],
+      "expected": "\"Open the dashboard\" on the home page shows the Demo shop sample project and its flaky tests.",
+      "actual": "It shows \"Cloud test grid (sharded runs)\", which has no scored tests. Demo shop is only reachable from the project menu.",
+      "escape": {
+        "reason": "requirement_gap",
+        "explanation": "No requirement says which project the dashboard opens when none is chosen. The code takes the first one by name (`?? projects[0]`). That showed Demo shop only because of how the names happened to sort. Registering Cloud test grid changed it without any change to the page's logic. The sorting tests check the order of the list, not which project opens.",
+        "evidence": [
+          {
+            "path": "specs/03-dashboard.md",
+            "quote": "**REQ-DASH-005:** Users can filter by project and branch. Filters are kept in the URL so links can be shared."
+          },
+          {
+            "path": "src/app/dashboard/page.tsx",
+            "quote": "const project = projects.find((p) => p.slug === one(params.project)) ?? projects[0];"
+          },
+          {
+            "path": "src/server/dashboard.integration.test.ts",
+            "quote": "expect((await listProjects(db)).map((p) => p.slug)).toEqual([\"acme\", \"beta\"]);"
+          },
+          {
+            "path": ".github/workflows/demo-data.yml",
+            "quote": "run: npm run project:register -- \"Cloud test grid (sharded runs)\" cloud-test-grid"
+          }
+        ],
+        "prevention": "Add a requirement that the dashboard opens the Demo shop sample when no project is chosen. Test it with another project whose name sorts before \"Demo shop\"."
+      },
+      "specification": [
+        {
+          "path": "specs/00-overview.md",
+          "quote": "**REQ-GEN-001:** The app is usable without an account in read-only demo mode, using synthetic data."
+        }
+      ],
+      "questions": []
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": false,
+            "message": "AssertionError: expected 'Cloud test grid (sharded runs)' to be 'Demo shop' // Object.is equality"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": false,
+            "message": "AssertionError: expected 'Cloud test grid (sharded runs)' to be 'Demo shop' // Object.is equality"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": false,
+            "message": "AssertionError: expected 'Cloud test grid (sharded runs)' to be 'Demo shop' // Object.is equality"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "opening the dashboard from the home page REQ-GEN-001: shows the Demo shop sample data to a first-time visitor",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}

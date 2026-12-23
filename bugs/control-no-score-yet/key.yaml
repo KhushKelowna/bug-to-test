@@ -1,0 +1,7 @@
+title: A test that failed 4 times out of 4 has no score
+target: radar
+kind: control
+production: b84b9c840b71b64984dc32e9ae5ce567d98e14ee
+expect:
+  verdict: works_as_specified
+  why: REQ-SCORE-002 says a test needs at least 5 results before it gets a score.
