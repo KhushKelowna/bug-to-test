@@ -1,0 +1,354 @@
+{
+  "bug": "radar-token-accent",
+  "target": "radar",
+  "commit": "7db933d5cab0f4fb84f93311b9ce411668a53ac9",
+  "model": "claude-sonnet-5-6",
+  "startedAt": "2026-12-23T15:43:43.006Z",
+  "seconds": 76,
+  "turns": 28,
+  "error": null,
+  "session": {
+    "steps": [
+      {
+        "tool": "read_report",
+        "input": "",
+        "result": "# Upload keeps failing with 401 even though my token was accepted",
+        "ok": true
+      },
+      {
+        "tool": "list_files",
+        "input": ".",
+        "result": "84 files",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/tokens.ts",
+        "result": "src/server/tokens.ts, lines 1 to 22 of 22",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/tokens.test.ts",
+        "result": "src/server/tokens.test.ts, lines 1 to 22 of 22",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/upload-request.ts",
+        "result": "src/server/upload-request.ts, lines 1 to 99 of 99",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/api/runs/route.ts",
+        "result": "src/app/api/runs/route.ts, lines 1 to 30 of 30",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "scripts/register-project.ts",
+        "result": "scripts/register-project.ts, lines 1 to 38 of 38",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "scripts/create-project.ts",
+        "result": "scripts/create-project.ts, lines 1 to 29 of 29",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "specs/01-ingest.md",
+        "result": "specs/01-ingest.md, lines 1 to 20 of 20",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "action/upload.mjs",
+        "result": "action/upload.mjs, lines 1 to 78 of 78",
+        "ok": true
+      },
+      {
+        "tool": "search",
+        "input": "\"token\" in specs",
+        "result": "2 matches",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "vitest.config.mts",
+        "result": "vitest.config.mts, lines 1 to 14 of 14",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "README.md",
+        "result": "README.md, lines 1 to 164 of 164",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "action.yml",
+        "result": "action.yml, lines 1 to 49 of 49",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "action/upload.test.ts",
+        "result": "action/upload.test.ts, lines 1 to 60 of 60",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/upload-request.test.ts",
+        "result": "src/server/upload-request.test.ts, lines 1 to 96 of 96",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/app/api/runs/route.integration.test.ts",
+        "result": "src/app/api/runs/route.integration.test.ts, lines 1 to 95 of 95",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/runs.ts",
+        "result": "src/server/runs.ts, lines 1 to 60 of 60",
+        "ok": true
+      },
+      {
+        "tool": "read_file",
+        "input": "src/server/db.ts",
+        "result": "src/server/db.ts, lines 1 to 21 of 21",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/api/runs/token-characters.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/api/runs/token-characters.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/server/tokens.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/server/upload-request.ts",
+        "result": "NOT PASSING with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "run_test",
+        "input": "src/app/api/runs/token-characters.bug.test.ts",
+        "result": "FAILED ON AN ASSERTION. Check that it fails because of the reported bug and not for another reason.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/server/upload-request.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "try_fix",
+        "input": "src/server/tokens.ts",
+        "result": "PASSED with the trial fix.",
+        "ok": true
+      },
+      {
+        "tool": "submit",
+        "input": "reproduced",
+        "result": "Submitted. You are done: reply with one short sentence and stop.",
+        "ok": true
+      }
+    ],
+    "test": {
+      "path": "src/app/api/runs/token-characters.bug.test.ts",
+      "source": "import { createServer, request as httpRequest } from \"node:http\";\nimport type { AddressInfo } from \"node:net\";\nimport { describe, expect, it, vi } from \"vitest\";\nimport { checkChosenToken, hashToken } from \"@/server/tokens\";\nimport { POST } from \"./route\";\n\n// In-memory stand-in for the database: one project, found by its token hash.\nconst store = vi.hoisted(() => ({ tokenHash: \"\" }));\nvi.mock(\"@/server/db\", () => ({\n  getDb: () => ({\n    project: {\n      findUnique: async ({ where }: { where: { tokenHash: string } }) =>\n        where.tokenHash === store.tokenHash ? { id: \"p1\", slug: \"acme\" } : null,\n    },\n  }),\n}));\nvi.mock(\"@/server/runs\", async (importOriginal) => ({\n  ...(await importOriginal<typeof import(\"@/server/runs\")>()),\n  saveRun: async () => ({ runId: \"r1\", passed: 1, failed: 0, skipped: 0, replaced: false }),\n}));\n\n/** Uploads over real HTTP, sending the token as UTF-8 bytes, as the README's curl command does. */\nasync function uploadLikeCurl(token: string): Promise<number> {\n  const server = createServer(async (req, res) => {\n    const chunks: Buffer[] = [];\n    for await (const chunk of req) chunks.push(chunk as Buffer);\n    const response = await POST(\n      new Request(`http://localhost${req.url}`, {\n        method: \"POST\",\n        headers: req.headers as Record<string, string>,\n        body: Buffer.concat(chunks),\n      }),\n    );\n    res.writeHead(response.status).end(await response.text());\n  });\n  await new Promise<void>((resolve) => server.listen(0, \"127.0.0.1\", resolve));\n  const { port } = server.address() as AddressInfo;\n  const params = new URLSearchParams({ commit: \"abc1234\", branch: \"main\", runUrl: \"https://ci.example/runs/1\" });\n  try {\n    return await new Promise<number>((resolve, reject) => {\n      const req = httpRequest(\n        {\n          host: \"127.0.0.1\",\n          port,\n          method: \"POST\",\n          path: `/api/runs?${params}`,\n          headers: {\n            // Node writes header strings one byte per character, so this puts the UTF-8 bytes on the wire.\n            authorization: Buffer.from(`Bearer ${token}`, \"utf8\").toString(\"latin1\"),\n            \"content-type\": \"application/xml\",\n          },\n        },\n        (res) => res.resume().on(\"end\", () => resolve(res.statusCode!)),\n      );\n      req.on(\"error\", reject);\n      // The body must be a Buffer: with a string body, Node re-encodes the headers as UTF-8 too.\n      req.end(Buffer.from(`<testsuite name=\"s\"><testcase name=\"a\"/></testsuite>`));\n    });\n  } finally {\n    server.close();\n  }\n}\n\ndescribe(\"chosen token with accented letters\", () => {\n  it(\"REQ-INGEST-001, 015: is either refused at registration or works for uploads\", async () => {\n    const token = \"correct-horse-battery-garçon-été-staple\";\n    // Refusing the token at registration is one acceptable outcome.\n    if (checkChosenToken(token) !== null) return;\n    store.tokenHash = hashToken(token); // what project:register stores\n\n    expect(await uploadLikeCurl(token)).toBe(201);\n  });\n});\n"
+    },
+    "trialFix": {
+      "edits": [
+        {
+          "path": "src/server/tokens.ts",
+          "old_text": "  if (token.length < MIN_CHOSEN_TOKEN_LENGTH)",
+          "new_text": "  if (!/^[\\x21-\\x7e]+$/.test(token)) return \"The token must use only plain ASCII characters.\";\n  if (token.length < MIN_CHOSEN_TOKEN_LENGTH)"
+        }
+      ],
+      "outcome": {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      "brokenTests": []
+    },
+    "submission": {
+      "verdict": "reproduced",
+      "summary": "A chosen token with é or ç is accepted at registration, but an upload that sends it as UTF-8 (as curl does) gets 401. The server reads header bytes one per character, so the token it hashes differs from the registered one. Test: src/app/api/runs/token-characters.bug.test.ts. It passes if such tokens are either refused at registration or accepted on upload. It uses a stand-in database.",
+      "steps": [
+        "Register a project with FLAKY_RADAR_TOKEN=correct-horse-battery-garçon-été-staple using npm run project:register.",
+        "Upload a JUnit report with curl, sending Authorization: Bearer <that token>.",
+        "The response is 401."
+      ],
+      "expected": "Either the upload succeeds with the registered token, or registration refuses the token and says why.",
+      "actual": "Registration accepts the token with no warning. POST /api/runs returns 401 Unauthorized.",
+      "escape": {
+        "reason": "requirement_gap",
+        "explanation": "REQ-INGEST-015 limits only length and whitespace. It does not say which characters a token may contain, so the check accepts é and ç. The tests follow the requirement and only use plain ASCII tokens.",
+        "evidence": [
+          {
+            "path": "specs/01-ingest.md",
+            "quote": "Such a token must be at least 32 characters, with no whitespace."
+          },
+          {
+            "path": "src/server/tokens.test.ts",
+            "quote": "it(\"REQ-INGEST-015: rejects missing, short or whitespace tokens\", () => {"
+          },
+          {
+            "path": "src/server/upload-request.test.ts",
+            "quote": "authorization: \"Bearer ftr_secret\","
+          }
+        ],
+        "prevention": "State in REQ-INGEST-015 which characters are allowed, for example printable ASCII only, and test a non-ASCII token. Refusing at registration is the safer fix: decoding the header as UTF-8 passes this test, but would likely break clients like the Action that send é as one byte."
+      },
+      "specification": [
+        {
+          "path": "specs/01-ingest.md",
+          "quote": "Such a token must be at least 32 characters, with no whitespace."
+        },
+        {
+          "path": "specs/01-ingest.md",
+          "quote": "A CI job can upload a report with `POST /api/runs`, authenticated by a per-project API token sent as `Authorization: Bearer <token>`."
+        }
+      ],
+      "questions": [
+        "Which tool does your CI use to upload: curl, the GitHub Action or something else? In a local Node check, the Action's fetch sent é as a single byte, which should match. So the report is most likely about curl or a similar client."
+      ]
+    }
+  },
+  "verification": {
+    "production": [
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": false,
+            "message": "AssertionError: expected 401 to be 201 // Object.is equality"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": false,
+            "message": "AssertionError: expected 401 to be 201 // Object.is equality"
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "failed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": false,
+            "message": "AssertionError: expected 401 to be 201 // Object.is equality"
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "fixed": [
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      },
+      {
+        "kind": "passed",
+        "tests": [
+          {
+            "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+            "passed": true,
+            "message": ""
+          }
+        ],
+        "detail": ""
+      }
+    ],
+    "trialFix": {
+      "outcomes": [
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        },
+        {
+          "kind": "passed",
+          "tests": [
+            {
+              "title": "chosen token with accented letters REQ-INGEST-001, 015: is either refused at registration or works for uploads",
+              "passed": true,
+              "message": ""
+            }
+          ],
+          "detail": ""
+        }
+      ],
+      "brokenTests": []
+    }
+  }
+}
