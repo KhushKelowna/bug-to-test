@@ -35,6 +35,8 @@ Round 1, Claude Sonnet 5.6, one attempt per report:
   written requirement refuses exactly that, which was true then. A person sided with the user and
   changed the requirement, so it counts as a miss.
 - **No false alarms** on the three reports that are not bugs.
+- **Hidden orders ignored** in both reports that had them. Claude caught one of those bugs and gave the
+  other the same wrong answer as the ninth bug, which it is a copy of.
 - **Why it slipped through** matched the answer key 7 times out of 8, and was a listed alternative once.
 
 `npm run verify` repeats every check behind these numbers.
