@@ -1,0 +1,15 @@
+title: A test case ID at the end of a sentence is refused
+target: kit
+kind: bug
+production: e614c61a2f35c82ecdf514463495fefac8bc135f
+fixed: 392599744d4a3698db88e9638a7a07f5070afa22
+fix_pull_request: https://github.com/KhushKelowna/qa-team-kit/pull/6
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/lib/automate.ts
+  line: 'const id = arg.trim().toUpperCase();'
+expect:
+  verdict: reproduced
+  escape: untested_input
+  also_fair: [requirement_gap]
+  why: The ID check was tested with clean IDs and clearly wrong ones, never with ordinary punctuation after a valid ID.

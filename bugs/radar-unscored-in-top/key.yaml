@@ -1,0 +1,15 @@
+title: Tests with no score fill up the "Top 10 flaky tests" list
+target: radar
+kind: bug
+production: 62095f2a43aab9243823aed7bd6da004463ba5d9
+fixed: 300c732298a6d638985505227c42ee65a3bf5244
+fix_pull_request: https://github.com/KhushKelowna/flaky-test-radar/pull/13
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/app/dashboard/page.tsx
+  line: 'const top = scores.slice(0, TOP_N);'
+expect:
+  verdict: reproduced
+  escape: requirement_gap
+  also_fair: [untested_wiring, untested_behaviour, untested_input]
+  why: The requirement asked for the 10 highest scores and did not say what to do with tests that have none, and no test covers the page.

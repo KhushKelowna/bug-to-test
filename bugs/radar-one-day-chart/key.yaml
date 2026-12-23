@@ -1,0 +1,15 @@
+title: The pass rate chart looks empty when only one day has results
+target: radar
+kind: bug
+production: 9154faf9d4e22f39fd91fd722eeb98f25acecd18
+fixed: 279d93c63dc3b8d3b78689aecfacaa5e9802ee45
+fix_pull_request: https://github.com/KhushKelowna/flaky-test-radar/pull/11
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/components/pass-rate-chart.tsx
+  line: 'const withData = days.filter((d) => d.passRate !== null);'
+expect:
+  verdict: reproduced
+  escape: requirement_gap
+  also_fair: [untested_behaviour, untested_input]
+  why: No requirement said what the chart shows before a second day of results, and no test renders the chart.

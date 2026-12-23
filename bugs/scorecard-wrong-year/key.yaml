@@ -1,0 +1,15 @@
+title: The fact check passes a summary with the wrong year
+target: scorecard
+kind: bug
+production: d2f3b696aa5f401acbfbd2ff2facf64f8ae53a35
+fixed: f19b2c6200cadfdbd4d77f2dc5e2c0e89ac2ab43
+fix_pull_request: https://github.com/KhushKelowna/quality-scorecard/pull/7
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: src/lib/summary/summary.ts
+  line: 'return [...text.replace(/(\d),(\d{3})\b/g, "$1$2").matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);'
+expect:
+  verdict: reproduced
+  escape: untested_input
+  also_fair: [requirement_gap]
+  why: The fact check was tested with counts and percentages, never with a date, so nobody saw that it checks a date piece by piece.

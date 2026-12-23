@@ -1,0 +1,23 @@
+# The projects bugs are reproduced in. All are public repos by the same author.
+radar:
+  name: Flaky Test Radar
+  repo: KhushKelowna/flaky-test-radar
+  what: A web dashboard that collects test results and scores flaky tests
+  requirements: specs/
+  # Files generated after install that the tests need.
+  generate: [node_modules/.bin/prisma, generate]
+e2e:
+  name: Radar end-to-end tests
+  repo: KhushKelowna/flaky-test-radar-e2e
+  what: Playwright and Appium tests, with a guard that blocks bad test code
+  requirements: docs/requirements.md
+kit:
+  name: QA team kit
+  repo: KhushKelowna/qa-team-kit
+  what: A Claude Code plugin with test design skills and test guardrails
+  requirements: docs/requirements.md
+scorecard:
+  name: Quality scorecard
+  repo: KhushKelowna/quality-scorecard
+  what: A weekly quality report with a fact-checked AI summary
+  requirements: docs/requirements.md

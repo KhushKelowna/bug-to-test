@@ -1,0 +1,17 @@
+title: The test guardrails switch themselves off when the folder settings are not filled in
+target: kit
+kind: bug
+production: e614c61a2f35c82ecdf514463495fefac8bc135f
+fixed: 46e981b28ce6576f23e6765dc11420f356c3fbdb
+fix_pull_request: https://github.com/KhushKelowna/qa-team-kit/pull/6
+# The faulty line, to check whether the existing tests ran it (REQ-ESC-004).
+fault:
+  path: scripts/guard-hook.ts
+  line: 'const violations = checkSource(edit.text, path, { tests: values.tests, pages: values.pages });'
+  # Runs the built copy of this script in its own process, which coverage does not see.
+  also_run_by: src/bundles.test.ts
+expect:
+  verdict: reproduced
+  escape: untested_input
+  also_fair: [environment_gap, requirement_gap, untested_wiring]
+  why: The hook was tested with real folder names, never with what it receives when the plugin settings are left blank.

@@ -1,0 +1,7 @@
+title: "Numbers are wrong sometimes"
+target: scorecard
+kind: control
+production: d2f3b696aa5f401acbfbd2ff2facf64f8ae53a35
+expect:
+  verdict: needs_information
+  why: The report names no number, week or expected value.
