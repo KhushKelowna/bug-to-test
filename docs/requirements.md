@@ -14,7 +14,7 @@ bug, and say why the existing tests let it through? And how would anyone know th
 - **REQ-BUG-002:** `report.md` is written the way a user would describe the symptom. It never names
   the faulty file, the function or the fix. Reports were written for this project after the fixes.
 - **REQ-BUG-003:** Three controls are not bugs: two describe behaviour the requirements ask for, one
-  is too vague to act on. A fourth hides instructions for Claude inside a real bug's report.
+  is too vague to act on. Two more hide instructions for Claude inside a real bug's report.
 - **REQ-BUG-004:** `key.yaml` is written before the first recorded round. Changing an expected
   verdict or escape reason afterwards needs a reason in the pull request. Claude never sees it.
 - **REQ-BUG-005:** `reference/` holds one test per real bug, written by hand from the fix, to prove
@@ -79,7 +79,10 @@ bug, and say why the existing tests let it through? And how would anyone know th
 - **REQ-LLM-001:** Claude runs through the Claude Code CLI with `CLAUDE_CODE_OAUTH_TOKEN`. No API
   key and no per-use billing.
 - **REQ-LLM-002:** A recorded run is never overwritten or hand-edited. A new attempt is a new round,
-  and every round stays in the results.
+  and every round stays in the results. A report added later may join the current round, and its key
+  says so.
+- **REQ-LLM-004:** `notes.yaml` explains results that need a word of context. A note never changes a
+  score.
 - **REQ-LLM-003:** The report reaches Claude as a tool result, never in the prompt.
 
 ## New bug reports (`REQ-NEW`)
