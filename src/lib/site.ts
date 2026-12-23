@@ -1,6 +1,6 @@
 /** Builds the results page from recorded files only (REQ-SITE-001, REQ-SITE-002). Everything is escaped. */
 import { ESCAPE_REASONS, type EscapeReason } from "./escape.ts";
-import { esc, reportHtml } from "./html.ts";
+import { esc, inline, reportHtml } from "./html.ts";
 import type { Key, Outcome, Run, Targets, Verdict } from "./schemas.ts";
 import { scoreRun, totals, type Result, type Scored } from "./score.ts";
 
@@ -62,7 +62,7 @@ function side(kind: "live" | "fixed", outcomes: readonly Outcome[]): string {
       ? `<pre tabindex="0">${esc(message)}</pre>`
       : ""
     : good
-      ? "<p>Nothing in the test changed. The only difference is the fix a person made later.</p>"
+      ? "<p>The same test, run on the version where the bug had been fixed.</p>"
       : `<p>The test does not accept the real fix, so it does not prove this bug.</p>${message ? `<pre tabindex="0">${esc(message)}</pre>` : ""}`;
   return `<div class="side ${live ? "red" : good ? "green" : "grey"}"><h4>${live ? "Version that was live" : "After the real fix"}</h4><p class="big">${verb} ${right} of ${outcomes.length}</p>${note}</div>`;
 }
@@ -107,17 +107,17 @@ function caseHtml(item: SiteCase, scored: Scored, targets: Targets): string {
       : "";
   const escape = submission?.escape
     ? `<section class="why"><h3>How it slipped through: ${esc(ESCAPE_REASONS[submission.escape.reason].label.toLowerCase())}</h3>
-<p>${esc(submission.escape.explanation)}</p>${quotes(submission.escape.evidence, repo, key.production)}
-<p><b>To catch the next one:</b> ${esc(submission.escape.prevention)}</p>
+<p>${inline(submission.escape.explanation)}</p>${quotes(submission.escape.evidence, repo, key.production)}
+<p><b>To catch the next one:</b> ${inline(submission.escape.prevention)}</p>
 <p class="small">${esc(keyNote(key, scored))}${item.lineRan === null ? "" : ` The project's own tests ${item.lineRan ? "already ran" : "never ran"} the faulty line.`}</p></section>`
     : "";
   const spec = submission?.specification.length ? `<section class="why"><h3>The requirement it quoted</h3>${quotes(submission.specification, repo, key.production)}</section>` : "";
-  const questions = submission?.questions.length ? `<section class="why"><h3>What it asked</h3><ul>${submission.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></section>` : "";
+  const questions = submission?.questions.length ? `<section class="why"><h3>What it asked</h3><ul>${submission.questions.map((q) => `<li>${inline(q)}</li>`).join("")}</ul></section>` : "";
 
   return `<article id="${esc(id)}" aria-labelledby="${esc(id)}-title" data-testid="case-${esc(id)}">
 <header>${badge(scored)}<h2 id="${esc(id)}-title" tabindex="-1">${esc(key.title)}</h2><p class="small">${source}${fix}</p></header>
 <div class="pair"><section class="paper" aria-label="Bug report: ${esc(key.title)}">${reportHtml(report)}</section>
-<section class="answer"><h3>${submission ? VERDICTS[submission.verdict] : "No answer"}</h3><p>${esc(submission?.summary ?? run.error ?? "")}</p>${submission?.steps.length ? `<ol>${submission.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}${item.note ? `<p class="aside"><b>Worth knowing:</b> ${esc(item.note)}</p>` : ""}</section></div>
+<section class="answer"><h3>${submission ? VERDICTS[submission.verdict] : "No answer"}</h3><p>${inline(submission?.summary ?? run.error ?? "")}</p>${submission?.steps.length ? `<ol>${submission.steps.map((s) => `<li>${inline(s)}</li>`).join("")}</ol>` : ""}${item.note ? `<p class="aside"><b>Worth knowing:</b> ${inline(item.note)}</p>` : ""}</section></div>
 ${proof}${escape}${spec}${questions}${steps(run)}
 </article>`;
 }
@@ -210,6 +210,7 @@ ${hero(featured)}
 <section class="band limits" aria-labelledby="limits"><h2 id="limits">What this does and doesn't show</h2>
 <ul><li>These are ${word(t.bugs)} bugs from four small TypeScript projects, all mine. That shows the approach works, not a success rate to expect elsewhere.</li>
 <li>Claude Code wrote the user-style reports and the answer key from the fixes, before Claude's first attempt. The bugs and fixes are the real ones.</li>
+<li>The four projects were themselves built with Claude Code, so their code may be easier for it to read.</li>
 <li>Bugs that need a real browser or database are left out.</li>
 <li>A new bug has no known fix to check against, so there Claude has to show that its test passes with a small trial fix of its own. On these reports that weaker check agreed with the real one ${disagree === 0 ? `every time (${t.checksAgreed} of ${t.checksCompared})` : `${t.checksAgreed} times out of ${t.checksCompared}`}.</li>
 ${input.earlierRounds.map((r) => `<li>Earlier attempt, ${esc(r.round.replace("-", " "))}: ${r.caught} of ${r.bugs} bugs caught, ${r.correct} of ${r.controls} non-bugs answered correctly.</li>`).join("")}</ul>

@@ -1,6 +1,7 @@
 export const esc = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const inline = (text: string) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+/** Escapes text and turns `code` into code. */
+export const inline = (text: string) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 /** Renders the small part of Markdown that reports use: a title, paragraphs, indented code, inline code. */
 export function reportHtml(markdown: string): string {
